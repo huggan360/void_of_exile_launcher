@@ -4,7 +4,10 @@ Installs, updates and starts [Void of Exile](https://github.com/huggan360/void_o
 [Void of Exile server](https://github.com/huggan360/void_of_exile_server) of your own. Built with Godot 4.7
 (stock, GL Compatibility) for Linux, Windows and macOS.
 
-**Game** and **Server** at the top pick what the big button does.
+**Play**, **Server**, **News** and **Settings** at the top; the big lime button at the bottom plays, installs or
+updates the game, or starts and stops your server. Styled like the game's tactical UI: the Ancient Gate behind
+graphite glass (a pre-blurred copy of the backdrop, `scripts/glass.gd`), lime, Rajdhani and Barlow Condensed,
+buttons that lean over on hover (`scripts/button_motion.gd`). `-- --shots=<dir>` renders every page and quits.
 
 - Sign in, switch between saved accounts (only session tokens are kept, never passwords)
 - Newest release image, version and notes from `https://void.plainshow.se/launcher/v1/latest`
@@ -17,7 +20,8 @@ Game files go to the launcher's data folder (`VoidOfExileLauncher/game`); Settin
 
 Signed in only. The Server page installs the server build (`server_build/`, from `/launcher/v1/server`; its files
 are the game's under another name, so it shares chunks with the game), and keeps its settings, key and world
-saves in `server/`. A host can set name, message, players, port, memory, player contact and public listing;
+saves in `server/`. The page shows the few things a host sets (name, message, players, listing; port, memory
+and player contact under More settings), the address friends use, who is on with Kick, and the log folded away. A host can set name, message, players, port, memory, player contact and public listing;
 everything else is the official game (release servers are locked). The key comes from the account service
 (`POST /api/host/key`) the first time a signed-in account starts it.
 
@@ -54,7 +58,8 @@ The macOS build is ad-hoc signed and not notarized: open it with right click > O
 
 | File | |
 | --- | --- |
-| `scripts/launcher.gd` | Screen: sidebar, play area, login, patch notes, settings |
+| `scripts/launcher.gd` | Screen: top bar, Play, Server, News, Settings, sign in |
+| `scripts/ui.gd` | The game's colours, fonts, glass panels, buttons, fields and switches |
 | `scripts/updater.gd` | Install and delta update from the release store (game and server) |
 | `scripts/paths.gd` | Install folder (library): game and server build |
 | `installer/setup.nsi` | Windows online installer |

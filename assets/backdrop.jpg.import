@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://emhnffjmi5ms"
-path="res://.godot/imported/button_green.png-9dc781c9e2a943e54d95b4a492fd887a.ctex"
+uid="uid://drv60jt7wirl1"
+path="res://.godot/imported/backdrop.jpg-82bdb4010604f4f1d4b1d303a05731bc.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/button_green.png"
-dest_files=["res://.godot/imported/button_green.png-9dc781c9e2a943e54d95b4a492fd887a.ctex"]
+source_file="res://assets/backdrop.jpg"
+dest_files=["res://.godot/imported/backdrop.jpg-82bdb4010604f4f1d4b1d303a05731bc.ctex"]
 
 [params]
 

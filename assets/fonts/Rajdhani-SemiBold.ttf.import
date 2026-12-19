@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://cvrl2rhdekxi7"
-path="res://.godot/imported/BreeSerif.ttf-fb2978f06edcab980f3fd4a6ebbd578b.fontdata"
+uid="uid://cew1ptja8f17c"
+path="res://.godot/imported/Rajdhani-SemiBold.ttf-19948f0a2fa0c8d6ca5b03ec3ce35d07.fontdata"
 
 [deps]
 
-source_file="res://assets/BreeSerif.ttf"
-dest_files=["res://.godot/imported/BreeSerif.ttf-fb2978f06edcab980f3fd4a6ebbd578b.fontdata"]
+source_file="res://assets/fonts/Rajdhani-SemiBold.ttf"
+dest_files=["res://.godot/imported/Rajdhani-SemiBold.ttf-19948f0a2fa0c8d6ca5b03ec3ce35d07.fontdata"]
 
 [params]
 

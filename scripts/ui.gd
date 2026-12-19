@@ -1,203 +1,216 @@
 class_name UI
-## The game's black stone look (scripts/ui/ui_style.gd in void_of_exile):
-## ivy window frames, stone buttons, Bree Serif.
+## The game's tactical interface (scripts/ui/ui_style.gd in void_of_exile):
+## borderless graphite glass at 0.68, a lighter control face, lime, off-white
+## text, Rajdhani for text and Barlow Condensed Bold Italic for headings.
+## Hover and primary buttons fill lime with a short shear.
 
-const TEXT := Color("f6ead3")
-const DIM := Color("a89f91")
-const GOLD := Color("e5b96d")
-const ACCENT := Color("82d7ed")
-const GOOD := Color("63d471")
-const BAD := Color("ff7b7b")
+const BG := Color("252a2d")
+const SURFACE := Color(0.204, 0.224, 0.231, 0.68)
+const CONTROL := Color(0.235, 0.259, 0.267, 0.68)
+const CONTROL_HI := Color(0.306, 0.333, 0.341, 0.74)
+const TEXT := Color("eff3ea")
+const DIM := Color("a5b0aa")
+const FAINT := Color("6f7a75")
+const LIME := Color("c6f566")
+const BAD := Color("ff8080")
+const RADIUS := 5
+const SKEW := Vector2(-0.18, 0)
 
-static var _font: FontFile
+static var _font: Font
+static var _bold: Font
+static var _heading: Font
 static var _theme: Theme
-static var _textures := {}
 
 
-static func font() -> FontFile:
-	if _font == null:
-		_font = load("res://assets/BreeSerif.ttf")
-		_font.oversampling = 2.0
-		_font.antialiasing = TextServer.FONT_ANTIALIASING_GRAY
-		_font.hinting = TextServer.HINTING_NONE
+static func font() -> Font:
+	if _font == null: _font = load("res://assets/fonts/Rajdhani-Medium.ttf")
 	return _font
 
 
 static func bold() -> Font:
-	var v := FontVariation.new()
-	v.base_font = font()
-	v.variation_embolden = 0.55
-	return v
+	if _bold == null: _bold = load("res://assets/fonts/Rajdhani-SemiBold.ttf")
+	return _bold
 
 
-## Source art is large; size overrides give the nine-patch borders the game's
-## on-screen size without resampling the pixels.
-static func _texture(path: String, size: Vector2i) -> Texture2D:
-	var key := path + str(size)
-	if not _textures.has(key):
-		var t := ImageTexture.create_from_image((load(path) as Texture2D).get_image())
-		t.set_size_override(size)
-		_textures[key] = t
-	return _textures[key]
+static func heading_font() -> Font:
+	if _heading == null: _heading = load("res://assets/fonts/BarlowCondensed-BoldItalic.ttf")
+	return _heading
 
 
-static func panel(margin := 26.0) -> StyleBoxTexture:
-	var box := StyleBoxTexture.new()
-	box.texture = _texture("res://assets/ui/panel.png", Vector2i(192, 192))
-	box.texture_margin_left = 48
-	box.texture_margin_right = 48
-	box.texture_margin_top = 48
-	box.texture_margin_bottom = 48
-	box.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
-	box.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
+static func flat(fill: Color, radius := RADIUS, margin := 12.0) -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = fill
+	box.set_corner_radius_all(radius)
+	box.corner_detail = 8
 	box.set_content_margin_all(margin)
 	return box
 
 
-static func card(margin := 14.0, alpha := 1.0) -> StyleBoxTexture:
-	var box := StyleBoxTexture.new()
-	box.texture = _texture("res://assets/ui/panel_inner.png", Vector2i(300, 300))
-	box.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
-	box.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
-	box.modulate_color = Color(1, 1, 1, alpha)
-	box.set_content_margin_all(margin)
-	return box
+## A glass card: graphite over the blurred backdrop (add_glass draws the blur).
+static func panel(margin := 22.0, radius := 8) -> StyleBoxFlat:
+	return flat(SURFACE, radius, margin)
 
 
-static func _button_face(pressed: bool, tint: Color) -> StyleBoxTexture:
-	var box := StyleBoxTexture.new()
-	box.texture = _texture("res://assets/ui/button_pressed.png" if pressed else "res://assets/ui/button.png", Vector2i(192, 48))
-	box.texture_margin_left = 9
-	box.texture_margin_right = 9
-	box.texture_margin_top = 9
-	box.texture_margin_bottom = 9
-	box.modulate_color = tint
-	box.content_margin_left = 18
-	box.content_margin_right = 18
-	box.content_margin_top = 11 if pressed else 8
-	box.content_margin_bottom = 11 if pressed else 14
-	return box
+## Puts a glass panel (blurred backdrop under its graphite) into `parent`.
+static func glass_panel(margin := 22.0, radius := 8) -> PanelContainer:
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", panel(margin, radius))
+	Glass.attach(p, radius)
+	return p
 
 
-static func stone_button(b: Button, size := 17) -> Button:
-	b.add_theme_stylebox_override("normal", _button_face(false, Color(0.82, 0.82, 0.82)))
-	b.add_theme_stylebox_override("hover", _button_face(false, Color(1.15, 1.15, 1.15)))
-	b.add_theme_stylebox_override("pressed", _button_face(true, Color.WHITE))
-	b.add_theme_stylebox_override("hover_pressed", _button_face(true, Color(1.1, 1.1, 1.1)))
-	b.add_theme_stylebox_override("disabled", _button_face(false, Color(0.45, 0.45, 0.45)))
-	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	b.add_theme_font_override("font", bold())
-	b.add_theme_font_size_override("font_size", size)
-	b.add_theme_color_override("font_color", TEXT)
-	b.add_theme_color_override("font_hover_color", Color.WHITE)
-	b.add_theme_color_override("font_pressed_color", TEXT)
-	b.add_theme_color_override("font_disabled_color", DIM)
-	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	return b
-
-
-## The game's coloured stones: green to play and buy, red to cancel and leave.
-static func green_button(b: Button, size := 30) -> Button:
-	return _coloured(b, "green", size, Color("f3ffef"))
-
-
-static func red_button(b: Button, size := 17) -> Button:
-	return _coloured(b, "red", size, Color("fff0f0"))
-
-
-static func _coloured(b: Button, colour: String, size: int, text: Color) -> Button:
-	var faces := {normal = [false, Color.WHITE], hover = [false, Color(1.2, 1.2, 1.2)], pressed = [true, Color.WHITE],
-		hover_pressed = [true, Color(1.1, 1.1, 1.1)], disabled = [false, Color(0.45, 0.45, 0.45)]}
-	for state: String in faces:
-		var down: bool = faces[state][0]
-		var box := StyleBoxTexture.new()
-		box.texture = _texture("res://assets/ui/button_%s%s.png" % ["pressed_" if down else "", colour], Vector2i(192, 48))
-		box.texture_margin_left = 9
-		box.texture_margin_right = 9
-		box.texture_margin_top = 9
-		box.texture_margin_bottom = 9
-		box.modulate_color = faces[state][1]
-		box.content_margin_left = 30
-		box.content_margin_right = 30
-		box.content_margin_top = 12 if down else 8
-		box.content_margin_bottom = 8 if down else 12
-		b.add_theme_stylebox_override(state, box)
-	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	b.add_theme_font_override("font", bold())
-	b.add_theme_font_size_override("font_size", size)
-	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
-		b.add_theme_color_override(c, text)
-	b.add_theme_color_override("font_disabled_color", DIM)
-	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	return b
-
-
-static func label(text: String, size := 16, color := TEXT, heavy := false) -> Label:
+static func label(text: String, size := 18, color := TEXT, heavy := false) -> Label:
 	var l := Label.new()
 	l.text = text
 	l.add_theme_font_override("font", bold() if heavy else font())
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", color)
-	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.75))
-	l.add_theme_constant_override("shadow_offset_x", 2)
-	l.add_theme_constant_override("shadow_offset_y", 2)
+	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.3))
+	l.add_theme_constant_override("shadow_offset_x", 0)
+	l.add_theme_constant_override("shadow_offset_y", 1)
 	return l
+
+
+## Angular italic heading, upper case like the game's titles.
+static func heading(text: String, size := 40, color := TEXT) -> Label:
+	var l := label(text.to_upper(), size, color)
+	l.add_theme_font_override("font", heading_font())
+	return l
+
+
+static func eyebrow(text: String, color := DIM) -> Label:
+	var l := label(text.to_upper(), 14, color, true)
+	return l
+
+
+## Gray glass that fills lime and shears on hover; `primary` is lime always,
+## `danger` fills red. Text and hit area stay put.
+static func button(text: String, size := 18, kind := "normal") -> Button:
+	var b := Button.new()
+	b.text = text
+	style_button(b, size, kind)
+	return b
+
+
+static func style_button(b: Button, size := 18, kind := "normal") -> Button:
+	b.add_theme_font_override("font", heading_font() if size >= 26 else bold())
+	b.add_theme_font_size_override("font_size", size)
+	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	b.set_meta("ui_kind", kind)
+	ButtonMotion.attach(b)
+	return b
+
+
+static func face(kind: String, state: String) -> StyleBoxFlat:
+	var fill := CONTROL
+	var shear := Vector2.ZERO
+	var active := kind == "primary" or state in ["hover", "pressed"]
+	if active:
+		fill = BAD if kind == "danger" else LIME
+		shear = SKEW
+	if state == "pressed": fill = fill.darkened(0.07)
+	if state == "disabled": fill = Color(CONTROL, 0.45); shear = SKEW if kind == "primary" else Vector2.ZERO
+	if kind == "tab":
+		fill = Color(0, 0, 0, 0)
+		shear = Vector2.ZERO
+	var box := flat(fill, RADIUS, 8)
+	box.content_margin_left = 20
+	box.content_margin_right = 20
+	box.skew = shear
+	return box
+
+
+static func ink(kind: String, state: String) -> Color:
+	if kind == "tab":
+		return LIME if state == "pressed" else TEXT if state == "hover" else DIM
+	if state == "disabled": return Color(DIM, 0.45)
+	return BG if kind == "primary" or state in ["hover", "pressed"] else TEXT
 
 
 static func field(placeholder: String, secret := false) -> LineEdit:
 	var e := LineEdit.new()
 	e.placeholder_text = placeholder
 	e.secret = secret
-	e.custom_minimum_size = Vector2(0, 42)
-	for focused in [false, true]:
-		var box := StyleBoxFlat.new()
-		box.bg_color = Color(0.02, 0.02, 0.03, 0.92)
-		box.border_color = Color(ACCENT, 0.9) if focused else Color(0.62, 0.62, 0.68, 0.4)
-		box.set_border_width_all(2)
-		box.set_corner_radius_all(4)
-		box.content_margin_left = 12
-		box.content_margin_right = 12
-		e.add_theme_stylebox_override("focus" if focused else "normal", box)
+	e.custom_minimum_size = Vector2(0, 44)
+	var normal := flat(CONTROL, 6, 10)
+	normal.content_margin_left = 14
+	var focus := flat(CONTROL_HI, 6, 10)
+	focus.content_margin_left = 14
+	focus.border_width_bottom = 2
+	focus.border_color = LIME
+	e.add_theme_stylebox_override("normal", normal)
+	e.add_theme_stylebox_override("focus", focus)
+	e.add_theme_stylebox_override("read_only", normal)
 	e.add_theme_font_override("font", font())
-	e.add_theme_font_size_override("font_size", 17)
+	e.add_theme_font_size_override("font_size", 18)
 	e.add_theme_color_override("font_color", TEXT)
-	e.add_theme_color_override("font_placeholder_color", Color(DIM, 0.7))
+	e.add_theme_color_override("font_placeholder_color", FAINT)
+	e.add_theme_color_override("caret_color", LIME)
+	e.add_theme_color_override("selection_color", Color(LIME, 0.25))
 	return e
 
 
+## The game's on/off switch: a lime knob on the right when on.
+static func toggle() -> CheckButton:
+	var c := CheckButton.new()
+	for state in ["checked", "checked_disabled", "unchecked", "unchecked_disabled"]:
+		c.add_theme_icon_override(state, _switch(state.begins_with("checked"), state.ends_with("disabled")))
+	for state in ["normal", "hover", "pressed", "hover_pressed", "focus", "disabled"]:
+		c.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+	c.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	return c
+
+
+static func _switch(on: bool, disabled: bool) -> Texture2D:
+	var image := Image.create(46, 26, false, Image.FORMAT_RGBA8)
+	image.fill(Color.TRANSPARENT)
+	var track := Color("34413b")
+	var knob := Color(LIME, 0.4 if disabled else 1.0) if on else Color("56615d")
+	for y in range(2, 24):
+		for x in range(2, 44): image.set_pixel(x, y, track)
+	for y in range(6, 20):
+		for x in range(27 if on else 6, 40 if on else 19): image.set_pixel(x, y, knob)
+	return ImageTexture.create_from_image(image)
+
+
 static func theme() -> Theme:
-	if _theme == null:
-		_theme = Theme.new()
-		_theme.default_font = font()
-		_theme.default_font_size = 16
-		_theme.set_color("font_color", "Label", TEXT)
-		_theme.set_color("default_color", "RichTextLabel", TEXT)
-		_theme.set_font("bold_font", "RichTextLabel", bold())
-		_theme.set_stylebox("panel", "PopupMenu", panel(14))
-		_theme.set_stylebox("hover", "PopupMenu", card(4))
-		_theme.set_color("font_color", "PopupMenu", TEXT)
-		_theme.set_color("font_hover_color", "PopupMenu", Color.WHITE)
-		_theme.set_font_size("font_size", "PopupMenu", 17)
-		for bar in ["VScrollBar", "HScrollBar"]:
-			var track := StyleBoxFlat.new()
-			track.bg_color = Color(0, 0, 0, 0.35)
-			track.content_margin_left = 4
-			track.content_margin_right = 4
-			var grab := StyleBoxFlat.new()
-			grab.bg_color = Color(1, 1, 1, 0.22)
-			grab.set_corner_radius_all(3)
-			_theme.set_stylebox("scroll", bar, track)
-			_theme.set_stylebox("grabber", bar, grab)
-			var hi := grab.duplicate()
-			hi.bg_color = Color(1, 1, 1, 0.4)
-			_theme.set_stylebox("grabber_highlight", bar, hi)
-			_theme.set_stylebox("grabber_pressed", bar, hi)
-		var bar_bg := StyleBoxFlat.new()
-		bar_bg.bg_color = Color(0, 0, 0, 0.7)
-		bar_bg.border_color = Color(1, 1, 1, 0.14)
-		bar_bg.set_border_width_all(1)
-		var fill := StyleBoxFlat.new()
-		fill.bg_color = Color("3cb755")
-		_theme.set_stylebox("background", "ProgressBar", bar_bg)
-		_theme.set_stylebox("fill", "ProgressBar", fill)
+	if _theme != null: return _theme
+	_theme = Theme.new()
+	_theme.default_font = font()
+	_theme.default_font_size = 18
+	_theme.set_color("font_color", "Label", TEXT)
+	_theme.set_color("default_color", "RichTextLabel", TEXT)
+	_theme.set_font("normal_font", "RichTextLabel", font())
+	_theme.set_font("bold_font", "RichTextLabel", bold())
+	var popup := flat(Color(0.145, 0.165, 0.176, 0.97), 8, 8)
+	_theme.set_stylebox("panel", "PopupMenu", popup)
+	_theme.set_stylebox("hover", "PopupMenu", flat(LIME, 4, 6))
+	_theme.set_color("font_color", "PopupMenu", TEXT)
+	_theme.set_color("font_hover_color", "PopupMenu", BG)
+	_theme.set_font("font", "PopupMenu", bold())
+	_theme.set_font_size("font_size", "PopupMenu", 18)
+	_theme.set_constant("v_separation", "PopupMenu", 10)
+	for bar in ["VScrollBar", "HScrollBar"]:
+		_theme.set_stylebox("scroll", bar, flat(Color(0.043, 0.067, 0.071, 0.6), 3, 0))
+		var grab := flat(Color(LIME, 0.5), 3, 0)
+		grab.content_margin_left = 5
+		grab.content_margin_top = 5
+		_theme.set_stylebox("grabber", bar, grab)
+		var hi := flat(Color(LIME, 0.85), 3, 0)
+		hi.content_margin_left = 5
+		hi.content_margin_top = 5
+		_theme.set_stylebox("grabber_highlight", bar, hi)
+		_theme.set_stylebox("grabber_pressed", bar, hi)
+	_theme.set_stylebox("background", "ProgressBar", flat(Color(0.043, 0.067, 0.071, 0.8), 3, 0))
+	_theme.set_stylebox("fill", "ProgressBar", flat(LIME, 3, 0))
+	for type in ["OptionButton"]:
+		for state in ["normal", "hover", "pressed", "disabled", "focus"]:
+			var box := flat(CONTROL_HI if state == "hover" else CONTROL, 6, 10)
+			box.content_margin_left = 14
+			_theme.set_stylebox(state, type, box)
+		_theme.set_font("font", type, bold())
+		_theme.set_color("font_color", type, TEXT)
+		_theme.set_color("font_hover_color", type, TEXT)
+	_theme.set_stylebox("panel", "TooltipPanel", popup)
 	return _theme
