@@ -10,6 +10,9 @@ graphite glass (a pre-blurred copy of the backdrop, `scripts/glass.gd`), lime, R
 buttons that lean over on hover (`scripts/button_motion.gd`). `-- --shots=<dir>` renders every page and quits.
 
 - Sign in, switch between saved accounts (only session tokens are kept, never passwords)
+- The developers' alerts in bars under the top bar (blue and yellow close with the x, red stays) and their news posts
+  on the News page above the release notes, from `/api/public/notices?for=launcher` every minute (`scripts/notices.gd`;
+  `-- --notices-api=http://127.0.0.1:18095` reads a local account service)
 - Newest release image, version and notes from `https://void.plainshow.se/launcher/v1/latest`
 - Delta updates: a changed file is rebuilt from the chunks already on disk; only new chunks are downloaded and every chunk is SHA-256 checked
 - The game only starts on the latest release; the signed-in session is passed to it in `VOID_LAUNCHER_SESSION`
@@ -65,6 +68,7 @@ The macOS build is ad-hoc signed and not notarized: open it with right click > O
 | `installer/setup.nsi` | Windows online installer |
 | `scripts/server_host.gd` | The hosted server: install, settings, key, start/stop, log, players, kick |
 | `scripts/accounts.gd` | Saved sessions |
+| `scripts/notices.gd` | Developers' news and alerts: alert bars, news cards, closed alerts in launcher.cfg |
 | `scripts/net.gd` | HTTP helpers |
 | `scripts/ui.gd` | The game's black stone UI look |
 | `scripts/voxel_drift.gd`, `scripts/ink_weapon.gd` | Drifting voxels, the game's ink loader |

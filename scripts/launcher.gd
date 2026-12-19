@@ -7,6 +7,7 @@ extends Control
 
 const VERSION := "1.3.0"
 const RECHECK := 300.0
+const NOTICE_RECHECK := 60.0
 const BACKDROP := preload("res://assets/backdrop.jpg")
 
 var net := Net.new()
@@ -20,6 +21,11 @@ var latest := {}
 var me := {}
 var busy := false
 var _recheck := RECHECK
+var _notice_recheck := 0.0
+## The last /public/notices answer: {alerts, news}.
+var notices := {}
+## Where news and alerts come from (`--notices-api=<url>` points it at a local account service).
+var notices_api := ""
 var _public_ip := ""
 var _preview := false
 
@@ -42,6 +48,9 @@ var ink: InkWeapon
 var installed_label: Label
 # News
 var news_list: VBoxContainer
+# Alerts under the top bar
+var alert_box: VBoxContainer
+var alert_margin: Control
 # Login
 var login: Control
 var login_name: LineEdit
@@ -87,6 +96,8 @@ func _ready() -> void:
 	_check_launcher()
 	_find_address()
 	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--notices-api="): notices_api = arg.trim_prefix("--notices-api=")
+	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--shots="): _shots(arg.trim_prefix("--shots="))
 
 
@@ -103,6 +114,10 @@ func _process(delta: float) -> void:
 	if _recheck <= 0.0 and not busy:
 		_recheck = RECHECK
 		_check()
+	_notice_recheck -= delta
+	if _notice_recheck <= 0.0:
+		_notice_recheck = NOTICE_RECHECK
+		_load_notices()
 
 
 ## The backdrop covers the window; glass panels read the same placement.
@@ -131,6 +146,11 @@ func _build() -> void:
 	col.add_theme_constant_override("separation", 0)
 	add_child(col)
 	col.add_child(_top_bar())
+	alert_box = VBoxContainer.new()
+	alert_box.add_theme_constant_override("separation", 6)
+	alert_margin = _margin(alert_box, 32, 0, 6)
+	alert_margin.visible = false
+	col.add_child(alert_margin)
 	var stack := Control.new()
 	stack.size_flags_vertical = SIZE_EXPAND_FILL
 	col.add_child(stack)
@@ -391,10 +411,37 @@ func _settings_page() -> Control:
 	return _margin(col, 48, 8, 20)
 
 
+# --- developer news and alerts (scripts/notices.gd) -----------------------------------
+
+func _load_notices() -> void:
+	var r := await net.fetch((notices_api if notices_api != "" else Net.SITE) + Notices.URL)
+	if not r.ok: return
+	var changed: bool = JSON.stringify(r.data.get("alerts", [])) + JSON.stringify(r.data.get("news", [])) \
+			!= JSON.stringify(notices.get("alerts", [])) + JSON.stringify(notices.get("news", []))
+	notices = r.data
+	if changed:
+		_draw_alerts()
+		if pages.news.visible: _load_news()
+
+
+func _draw_alerts() -> void:
+	for c in alert_box.get_children(): c.queue_free()
+	var shown := Notices.visible_alerts(notices.get("alerts", []))
+	for n: Dictionary in shown:
+		alert_box.add_child(Notices.alert_bar(n, _draw_alerts))
+	alert_margin.visible = not shown.is_empty()
+
+
 func _load_news() -> void:
 	var r := await net.fetch("/launcher/v1/releases")
 	if not r.ok: return
 	for c in news_list.get_children(): c.queue_free()
+	var posts: Array = notices.get("news", [])
+	if not posts.is_empty():
+		news_list.add_child(UI.eyebrow("From the developers", UI.LIME))
+		for n: Dictionary in posts: news_list.add_child(Notices.news_card(n))
+		news_list.add_child(_spacer(6))
+		news_list.add_child(UI.eyebrow("Updates", UI.LIME))
 	for rel: Dictionary in r.data.get("releases", []):
 		var card := UI.glass_panel(16)
 		var row := HBoxContainer.new()
